@@ -100,7 +100,7 @@ function initFirebase(){
 function render(){
   const entries=currentData.entries||[];
   const done=Object.keys(currentData.boxes||{}).map(Number);
-  const total=done.reduce((s,i)=>s+i,0);
+  const total=Object.values(currentData.boxes||{}).reduce((s,box)=>s+Number(box.amount||0),0);
   $("saved").textContent=money(total); $("remaining").textContent=money(Math.max(0,TARGET-total));
   $("completed").textContent=`${done.length} / 100`; const pct=Math.min(100,total/TARGET*100);
   $("percent").textContent=pct.toFixed(1).replace(".0","")+"%"; $("progress").style.width=pct+"%";
