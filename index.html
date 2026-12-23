@@ -1,4 +1,4 @@
-<!doctype html>
+<!-- <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -181,4 +181,436 @@ const savedRoom=localStorage.getItem("coupleChallengeRoom"),savedPerson=localSto
 if(savedRoom)$("room").value=savedRoom;if(savedPerson)$("person").value=savedPerson;
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
-</body></html>
+</body></html> -->
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Our 2027 individual and shared savings challenge">
+<title>Our ₹1 Lakh Challenge · 2027</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0d1421;--panel:#172235;--panel2:#24344b;--gold:#f6d66a;--gold2:#f0b83f;--white:#f7f8fb;--muted:#aab5c5;--green:#7dd9a5;--red:#ff9b9b;--line:#34445c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1b2b43 0,#0d1421 55%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:850px;margin:auto;padding:22px 16px 48px}
+.top{text-align:center;padding:18px 0 12px}
+.eyebrow{color:var(--gold);font-weight:700;letter-spacing:.15em;font-size:11px}
+.top h1{font-size:clamp(26px,6vw,38px);margin:8px 0 4px;letter-spacing:-.04em}
+.sub{color:var(--muted);font-size:13px}
+.card{background:linear-gradient(145deg,#1b2940,#152033);border:1px solid #2b3b53;border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.sectionhead{font-weight:750;font-size:17px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:12px}
+.gold{color:var(--gold)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#24344b;border-radius:14px;padding:13px;min-width:0}
+.stat small{color:#c1cad7;display:block;font-size:12px}
+.stat strong{display:block;font-size:clamp(19px,5vw,27px);margin-top:5px;font-variant-numeric:tabular-nums}
+.progressline{height:11px;border-radius:20px;background:#34445c;overflow:hidden;margin:9px 0 5px}
+.progressfill{height:100%;background:linear-gradient(90deg,#e8ae32,#ffe58a);width:0%;transition:width .25s}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.tile{border:0;border-radius:10px;min-height:47px;background:linear-gradient(145deg,#ffe99a,#efbd43);color:#33270e;font-weight:750;font-size:clamp(11px,3vw,14px);cursor:pointer;position:relative;box-shadow:inset 0 -2px 0 #b88727,0 2px 5px #0003;padding:5px 2px}
+.tile.done{background:#33445b;color:#aab7c8;box-shadow:none;text-decoration:line-through}
+.tile.done:after{content:"✓";position:absolute;right:4px;top:1px;font-size:10px;color:var(--green)}
+.tile.suggested{outline:3px solid #fff;outline-offset:2px}
+.tile:disabled{cursor:default}
+button,input{font:inherit}
+button{cursor:pointer}
+.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:700;background:var(--gold);color:#28200c}
+.btn.secondary{background:#2a3a52;color:var(--white);border:1px solid #43546d}
+.btn.danger{background:#56323a;color:#ffe3e5}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input{width:100%;background:#101a2a;color:var(--white);border:1px solid #40516b;border-radius:11px;padding:12px;outline:none}
+label{display:block;color:#c8d1de;font-size:12px;margin:0 0 6px}
+.field{margin:10px 0}
+.notice{padding:12px;border-radius:12px;background:#26364c;color:#d8e2ef;font-size:13px;line-height:1.5}
+.hidden{display:none!important}
+.center{text-align:center}
+.smallbtn{padding:8px 10px;font-size:12px}
+.pill{font-size:11px;border:1px solid #52647d;color:#d7dfeb;border-radius:99px;padding:4px 8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tab{flex:1;min-width:90px;border:1px solid #43546d;border-radius:11px;padding:10px 8px;background:#202e43;color:var(--white);font-weight:700;font-size:12px}
+.tab.active{background:var(--gold);color:#28200c;border-color:var(--gold)}
+.history{display:grid;gap:8px}
+.entry{background:#202e43;border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.entry strong{color:var(--gold)}
+.reporttable{width:100%;border-collapse:collapse;font-size:12px}
+.reporttable th,.reporttable td{text-align:left;padding:10px 7px;border-bottom:1px solid #34445c}
+.reporttable th{color:var(--gold);font-weight:700}
+.reportwrap{overflow-x:auto}
+.status-good{color:var(--green);font-weight:700}
+.status-skip{color:var(--red);font-weight:700}
+.footer{text-align:center;color:#8997aa;font-size:11px;padding:20px 0}
+#setup{max-width:560px;margin:0 auto}
+@media(min-width:600px){.board{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}.tile{min-height:52px}.wrap{padding-top:30px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+<div class="eyebrow">A LITTLE GOAL, TOGETHER</div>
+<h1>Our <span class="gold">₹1 Lakh</span> Challenge</h1>
+<div class="sub">01 January – 31 December 2027 · Every little bit counts ❤️</div>
+</header>
+<section id="setup" class="card">
+<h2 class="sectionhead">Create or join your couple board</h2>
+<p class="muted">Both people use the same room code. Enter your own name on your phone. Each person gets a separate ₹1 lakh savings goal.</p>
+<div class="field"><label for="room">Shared couple code</label><input id="room" placeholder="e.g. our2027-savings" maxlength="40" autocomplete="off"></div>
+<div class="field"><label for="person">Your name</label><input id="person" placeholder="e.g. Sruthi" maxlength="24"></div>
+<button class="btn" id="joinBtn" style="width:100%">Create / join shared board</button>
+<div id="setupMsg" class="muted" style="margin-top:10px"></div>
+</section>
+<div id="app" class="hidden">
+<section class="card">
+<div class="row" style="margin-bottom:13px"><div><div class="muted">OUR COMBINED PROGRESS</div><div class="muted" id="roomLabel"></div></div><span class="pill" id="connection">Connecting…</span></div>
+<div class="stats">
+<div class="stat"><small>Total saved together</small><strong class="gold" id="combinedSaved">₹0</strong></div>
+<div class="stat"><small>Combined amount remaining</small><strong id="combinedRemaining">₹2,00,000</strong></div>
+<div class="stat"><small>Combined boxes completed</small><strong id="combinedBoxes">0 / 200</strong></div>
+<div class="stat"><small>Combined progress</small><strong id="combinedPercent">0%</strong></div>
+</div>
+<div class="progressline"><div class="progressfill" id="combinedProgress"></div></div>
+<div class="row"><span class="muted">Combined target: ₹2,00,000</span><span class="muted">2027</span></div>
+</section>
+<div class="tabs"><button class="tab active" data-view="mine">My Goal</button><button class="tab" data-view="partner">Partner's Goal</button><button class="tab" data-view="reports">Reports</button></div>
+<section id="boardView">
+<section class="card">
+<div class="row" style="margin-bottom:13px"><div><div class="muted" id="boardOwnerLabel">MY INDIVIDUAL GOAL</div><h2 class="sectionhead" id="boardTitle">My ₹1 Lakh Board</h2></div><span class="pill" id="boardAccess">Your board</span></div>
+<div class="stats">
+<div class="stat"><small>Saved by this person</small><strong class="gold" id="personSaved">₹0</strong></div>
+<div class="stat"><small>Amount remaining</small><strong id="personRemaining">₹1,00,000</strong></div>
+<div class="stat"><small>Boxes completed</small><strong id="personBoxes">0 / 100</strong></div>
+<div class="stat"><small>Individual progress</small><strong id="personPercent">0%</strong></div>
+</div>
+<div class="progressline"><div class="progressfill" id="personProgress"></div></div>
+</section>
+<section class="card">
+<div class="row"><h2 class="sectionhead">100-box savings board</h2><span class="pill" id="boardHint">Tap an available box</span></div>
+<div class="board" id="board"></div>
+<p class="muted" style="margin:12px 0 0" id="boardDescription">Tap a box to save that amount. Each box can be completed only once.</p>
+</section>
+<section class="card" id="savingControls">
+<h2 class="sectionhead">Record your savings</h2>
+<div class="notice" id="savingAs">You are recording savings under your name.</div>
+<div class="row" style="margin-top:12px"><button class="btn" id="randomBtn">Pick a random box</button><span class="muted">Then tap the highlighted box.</span></div>
+<div id="formMsg" class="muted" style="margin-top:10px">Each completed box updates your individual and combined totals.</div>
+</section>
+</section>
+<section id="reportsView" class="hidden">
+<section class="card"><h2 class="sectionhead">Monthly savings report</h2><p class="muted">See how much each person saved every month.</p><div class="reportwrap"><table class="reporttable"><thead><tr><th>Month</th><th id="reportName1">Person 1</th><th id="reportName2">Person 2</th><th>Together</th></tr></thead><tbody id="monthlyReport"></tbody></table></div></section>
+<section class="card"><h2 class="sectionhead">Weekly savings report</h2><p class="muted">Each week shows whether you contributed or skipped. A week is counted only once it has started in 2027.</p><div id="weeklyReport"></div></section>
+<section class="card"><h2 class="sectionhead">Individual goal summary</h2><div id="individualReport"></div></section>
+<section class="card"><h2 class="sectionhead">Savings history</h2><div class="row"><span class="muted">All contributions from both people</span><span class="pill" id="entryCount">0 entries</span></div><div class="history" id="history" style="margin-top:12px"></div></section>
+</section>
+<section class="card">
+<div class="row"><div><h2 class="sectionhead" style="margin:0">Your shared board</h2><div class="muted">Share the same room code with your partner.</div></div><button class="btn secondary smallbtn" id="copyBtn">Copy invite details</button></div>
+<div class="notice" style="margin-top:12px">Keep your room code private. Anyone who has access to the room may be able to view or change its data. Names are used to organise contributions, not to provide secure account access.</div>
+<div class="row" style="margin-top:13px"><button class="btn secondary smallbtn" id="changeBtn">Switch board / person</button><button class="btn danger smallbtn" id="undoBtn">Undo my latest entry</button></div>
+</section>
+</div>
+<div class="footer">Two individual goals. One shared dream. · 2027 ❤️</div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCb1VUatWW9rHddnv5hcVYXHQLXOLybFv0",
+  authDomain: "sav2027-f885f.firebaseapp.com",
+  projectId: "sav2027-f885f",
+  appId: "1:424212029520:web:918f6ee54795d060ea3155"
+};
+
+const $ = id => document.getElementById(id);
+const TARGET = 100000;
+const COMBINED_TARGET = 200000;
+const BOXES = [...Array.from({length:99},(_,i)=>(i+1)*20),1000];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+let db,auth,roomCode="",person="",roomRef=null,unsubscribe=null;
+let currentData={members:[],savings:{},entries:[]};
+let currentView="mine",selectedIndex=null;
+
+function money(value){return "₹"+Number(value||0).toLocaleString("en-IN")}
+function showMessage(id,message,isError=false){$(id).textContent=message;$(id).style.color=isError?"#ff9b9b":"#aab5c5"}
+function initFirebase(){const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app)}
+function emptyPersonData(){return {boxes:{},entries:[]}}
+
+function prepareData(data){
+  const result={...data,members:Array.isArray(data.members)?data.members:[],savings:data.savings&&typeof data.savings==="object"?{...data.savings}:{},entries:Array.isArray(data.entries)?data.entries:[]};
+  result.members.forEach(name=>{
+    if(!result.savings[name])result.savings[name]=emptyPersonData();
+    else result.savings[name]={boxes:result.savings[name].boxes||{},entries:result.savings[name].entries||[]};
+  });
+  return result;
+}
+function getPersonData(name){return currentData.savings?.[name]||emptyPersonData()}
+function getPersonTotal(name){return Object.values(getPersonData(name).boxes||{}).reduce((sum,box)=>sum+Number(box.amount||0),0)}
+function getPersonEntries(name){return (currentData.entries||[]).filter(entry=>entry.person===name)}
+function getCombinedTotal(){return currentData.members.reduce((sum,name)=>sum+getPersonTotal(name),0)}
+function getPartnerName(){return currentData.members.find(name=>name.toLowerCase()!==person.toLowerCase())||""}
+
+async function updateRoom(mutator){
+  await runTransaction(db,async transaction=>{
+    const snapshot=await transaction.get(roomRef);
+    const original=snapshot.exists()?prepareData(snapshot.data()):prepareData({});
+    const next=mutator({...original,members:[...original.members],savings:{...original.savings},entries:[...original.entries]});
+    transaction.set(roomRef,next);
+  });
+}
+
+async function join(){
+  roomCode=$("room").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");
+  const enteredName=$("person").value.trim();
+  if(roomCode.length<6){showMessage("setupMsg","Use a room code with at least 6 letters or numbers.",true);return}
+  if(!enteredName){showMessage("setupMsg","Please enter your name.",true);return}
+  if(enteredName.length>24){showMessage("setupMsg","Name must be 24 characters or less.",true);return}
+  $("joinBtn").disabled=true;
+  showMessage("setupMsg","Connecting to your shared board…");
+  try{
+    if(!db)initFirebase();
+    await signInAnonymously(auth);
+    roomRef=doc(db,"rooms",roomCode);
+    await updateRoom(data=>{
+      const existing=data.members.find(name=>name.toLowerCase()===enteredName.toLowerCase());
+      if(existing)person=existing;
+      else{
+        if(data.members.length>=2)throw new Error("This room already has two names. Check the name you entered.");
+        person=enteredName;
+        data.members.push(person);
+      }
+      if(!data.savings[person])data.savings[person]=emptyPersonData();
+      return data;
+    });
+    if(unsubscribe)unsubscribe();
+    unsubscribe=onSnapshot(roomRef,snapshot=>{
+      currentData=prepareData(snapshot.exists()?snapshot.data():{});
+      renderAll();
+      $("connection").textContent="Live sync on";
+      $("connection").style.color="#7dd9a5";
+    },error=>{$("connection").textContent="Sync issue";showMessage("formMsg",error.message,true)});
+    $("setup").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("roomLabel").textContent="Room: "+roomCode;
+    localStorage.setItem("coupleChallengeRoom",roomCode);
+    localStorage.setItem("coupleChallengePerson",person);
+  }catch(error){showMessage("setupMsg",error.message,true);$("joinBtn").disabled=false}
+}
+
+function renderCombined(){
+  const total=getCombinedTotal();
+  const boxesDone=currentData.members.reduce((sum,name)=>sum+Object.keys(getPersonData(name).boxes||{}).length,0);
+  const percent=Math.min(100,total/COMBINED_TARGET*100);
+  $("combinedSaved").textContent=money(total);
+  $("combinedRemaining").textContent=money(Math.max(0,COMBINED_TARGET-total));
+  $("combinedBoxes").textContent=boxesDone+" / 200";
+  $("combinedPercent").textContent=percent.toFixed(1).replace(".0","")+"%";
+  $("combinedProgress").style.width=percent+"%";
+}
+
+function renderBoard(){
+  const partner=getPartnerName(),viewingMine=currentView==="mine";
+  const boardPerson=viewingMine?person:partner,isOwnBoard=viewingMine;
+  if(!boardPerson){
+    $("boardTitle").textContent="Waiting for partner";
+    $("boardOwnerLabel").textContent="PARTNER'S GOAL";
+    $("boardAccess").textContent="Not joined yet";
+    $("personSaved").textContent=money(0);
+    $("personRemaining").textContent=money(TARGET);
+    $("personBoxes").textContent="0 / 100";
+    $("personPercent").textContent="0%";
+    $("personProgress").style.width="0%";
+    $("board").innerHTML='<div class="notice" style="grid-column:1/-1">Your partner has not joined this room yet. Share the invite details so they can join using their own name.</div>';
+    $("savingControls").classList.add("hidden");
+    return;
+  }
+  const data=getPersonData(boardPerson),total=getPersonTotal(boardPerson);
+  const doneCount=Object.keys(data.boxes||{}).length,percent=Math.min(100,total/TARGET*100);
+  $("boardTitle").textContent=isOwnBoard?"My ₹1 Lakh Board":boardPerson+"'s ₹1 Lakh Board";
+  $("boardOwnerLabel").textContent=isOwnBoard?"MY INDIVIDUAL GOAL":"PARTNER'S INDIVIDUAL GOAL";
+  $("boardAccess").textContent=isOwnBoard?"Your board":"View only";
+  $("personSaved").textContent=money(total);
+  $("personRemaining").textContent=money(Math.max(0,TARGET-total));
+  $("personBoxes").textContent=doneCount+" / 100";
+  $("personPercent").textContent=percent.toFixed(1).replace(".0","")+"%";
+  $("personProgress").style.width=percent+"%";
+  $("savingControls").classList.toggle("hidden",!isOwnBoard);
+  $("boardDescription").textContent=isOwnBoard?"Tap an available box to record your savings. Completed boxes cannot be selected again.":"You are viewing your partner's progress. Only they can record savings on their board.";
+  $("board").innerHTML="";
+  BOXES.forEach((amount,index)=>{
+    const completed=!!data.boxes?.[String(index)];
+    const button=document.createElement("button");
+    button.className="tile"+(completed?" done":"")+(isOwnBoard&&selectedIndex===index?" suggested":"");
+    button.textContent=amount.toLocaleString("en-IN");
+    button.title=money(amount)+(completed?" · Completed":" · Tap to save");
+    button.disabled=completed||!isOwnBoard;
+    if(isOwnBoard&&!completed)button.addEventListener("click",()=>recordBox(index,amount));
+    $("board").appendChild(button);
+  });
+  $("savingAs").textContent="You are recording savings under "+person+".";
+}
+
+function renderMonthlyReport(){
+  const members=currentData.members,name1=members[0]||"Person 1",name2=members[1]||"Person 2";
+  $("reportName1").textContent=name1;$("reportName2").textContent=name2;
+  const totals={};
+  for(let month=0;month<12;month++){totals[month]={};members.forEach(name=>totals[month][name]=0)}
+  (currentData.entries||[]).forEach(entry=>{
+    const date=new Date(Number(entry.createdAt||0));
+    if(date.getFullYear()!==2027)return;
+    const month=date.getMonth();
+    if(totals[month]&&members.includes(entry.person))totals[month][entry.person]+=Number(entry.amount||0);
+  });
+  $("monthlyReport").innerHTML="";
+  MONTHS.forEach((month,index)=>{
+    const first=totals[index][name1]||0,second=totals[index][name2]||0;
+    const row=document.createElement("tr");
+    row.innerHTML=`<td>${month}</td><td>${money(first)}</td><td>${money(second)}</td><td><strong>${money(first+second)}</strong></td>`;
+    $("monthlyReport").appendChild(row);
+  });
+}
+
+function renderWeeklyReport(){
+  const container=$("weeklyReport");container.innerHTML="";
+  const members=currentData.members,now=new Date(),start=new Date(2027,0,1),end=new Date(2028,0,1);
+  if(now<start){container.innerHTML='<div class="notice">Your 2027 weekly tracking will begin on 1 January 2027. You can see your weekly contributions here once the challenge starts.</div>';return}
+  const elapsedWeeks=Math.min(53,Math.ceil((Math.min(now,end)-start)/(7*24*60*60*1000)));
+  members.forEach(name=>{
+    const heading=document.createElement("h3");heading.textContent=name;heading.style.fontSize="14px";heading.style.margin="16px 0 8px";container.appendChild(heading);
+    const tableWrap=document.createElement("div");tableWrap.className="reportwrap";
+    const table=document.createElement("table");table.className="reporttable";
+    table.innerHTML="<thead><tr><th>Week</th><th>Saved</th><th>Status</th></tr></thead>";
+    const tbody=document.createElement("tbody");
+    for(let week=0;week<elapsedWeeks;week++){
+      const weekStart=new Date(start);weekStart.setDate(start.getDate()+week*7);
+      const weekEnd=new Date(weekStart);weekEnd.setDate(weekStart.getDate()+6);weekEnd.setHours(23,59,59,999);
+      const amount=(currentData.entries||[]).filter(entry=>{
+        const time=Number(entry.createdAt||0);
+        return entry.person===name&&time>=weekStart.getTime()&&time<=weekEnd.getTime();
+      }).reduce((sum,entry)=>sum+Number(entry.amount||0),0);
+      const row=document.createElement("tr");
+      const weekLabel=weekStart.toLocaleDateString("en-IN",{day:"2-digit",month:"short"})+" – "+weekEnd.toLocaleDateString("en-IN",{day:"2-digit",month:"short"});
+      row.innerHTML=`<td>Week ${week+1}<br><span class="muted">${weekLabel}</span></td><td>${money(amount)}</td><td class="${amount>0?"status-good":"status-skip"}">${amount>0?"Contributed ✓":"Skipped"}</td>`;
+      tbody.appendChild(row);
+    }
+    table.appendChild(tbody);tableWrap.appendChild(table);container.appendChild(tableWrap);
+  });
+  if(!members.length)container.innerHTML='<div class="muted">Waiting for members to join.</div>';
+}
+
+function renderIndividualReport(){
+  const container=$("individualReport");container.innerHTML="";
+  currentData.members.forEach(name=>{
+    const total=getPersonTotal(name),remaining=Math.max(0,TARGET-total),percent=Math.min(100,total/TARGET*100),entries=getPersonEntries(name).length;
+    const card=document.createElement("div");card.className="stat";card.style.marginBottom="10px";
+    const heading=document.createElement("strong");heading.textContent=name;
+    const details=document.createElement("div");details.className="muted";details.style.marginTop="7px";
+    details.textContent=money(total)+" saved · "+money(remaining)+" remaining · "+entries+" contributions";
+    const bar=document.createElement("div");bar.className="progressline";
+    const fill=document.createElement("div");fill.className="progressfill";fill.style.width=percent+"%";
+    bar.appendChild(fill);card.append(heading,details,bar);container.appendChild(card);
+  });
+  if(!currentData.members.length)container.textContent="No members yet.";
+}
+
+function renderHistory(){
+  const entries=[...(currentData.entries||[])].sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
+  $("history").innerHTML="";$("entryCount").textContent=entries.length+" entries";
+  if(!entries.length){$("history").innerHTML='<div class="muted">No contributions yet. Your first step starts here!</div>';return}
+  entries.slice(0,100).forEach(entry=>{
+    const item=document.createElement("div");item.className="entry";
+    const left=document.createElement("div"),title=document.createElement("b"),note=document.createElement("div");
+    title.textContent=entry.person||"Member";note.className="muted";
+    note.textContent=(entry.date||"Date unavailable")+" · "+(entry.note||"Savings contribution");
+    left.append(title,note);
+    const amount=document.createElement("strong");amount.textContent=money(entry.amount);
+    item.append(left,amount);$("history").appendChild(item);
+  });
+}
+
+function renderAll(){
+  renderCombined();renderBoard();renderMonthlyReport();renderWeeklyReport();renderIndividualReport();renderHistory();
+  document.querySelectorAll(".tab").forEach(button=>button.classList.toggle("active",button.dataset.view===currentView));
+}
+
+async function recordBox(index,amount){
+  if(currentView!=="mine")return;
+  try{
+    showMessage("formMsg","Saving your contribution…");
+    await updateRoom(data=>{
+      if(!data.savings[person])data.savings[person]=emptyPersonData();
+      const personData={boxes:{...(data.savings[person].boxes||{})},entries:[...(data.savings[person].entries||[])]};
+      if(personData.boxes[String(index)])throw new Error("This box has already been completed.");
+      const createdAt=Date.now(),date=new Date(createdAt).toLocaleDateString("en-IN");
+      const entry={id:crypto.randomUUID(),person,amount,note:"Savings box",boxIndex:index,date,createdAt};
+      personData.boxes[String(index)]={amount,person,date,createdAt};
+      personData.entries.push(entry);data.savings[person]=personData;data.entries.push(entry);
+      return data;
+    });
+    selectedIndex=null;showMessage("formMsg",money(amount)+" added to your savings! ❤️");
+  }catch(error){showMessage("formMsg",error.message,true)}
+}
+
+$("randomBtn").addEventListener("click",()=>{
+  const data=getPersonData(person);
+  const available=BOXES.map((amount,index)=>({amount,index})).filter(item=>!data.boxes?.[String(item.index)]);
+  if(!available.length){showMessage("formMsg","Amazing! You have completed all 100 boxes. ❤️");return}
+  const pick=available[Math.floor(Math.random()*available.length)];
+  selectedIndex=pick.index;renderBoard();
+  document.querySelectorAll(".tile")[pick.index]?.scrollIntoView({behavior:"smooth",block:"center"});
+  showMessage("formMsg","Your random pick is "+money(pick.amount)+". Tap the highlighted box to save it.");
+});
+
+document.querySelectorAll(".tab").forEach(button=>{
+  button.addEventListener("click",()=>{
+    currentView=button.dataset.view;selectedIndex=null;
+    $("boardView").classList.toggle("hidden",currentView==="reports");
+    $("reportsView").classList.toggle("hidden",currentView!=="reports");
+    renderAll();
+  });
+});
+
+$("undoBtn").addEventListener("click",async()=>{
+  const ownEntries=getPersonEntries(person).sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
+  if(!ownEntries.length){alert("You do not have any contribution to undo.");return}
+  const latest=ownEntries[0];
+  if(!confirm("Undo your latest contribution of "+money(latest.amount)+"?"))return;
+  try{
+    await updateRoom(data=>{
+      const latestOwn=[...data.entries].filter(entry=>entry.person===person).sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0))[0];
+      if(!latestOwn)return data;
+      data.entries=data.entries.filter(entry=>entry.id!==latestOwn.id);
+      const personData={boxes:{...(data.savings[person]?.boxes||{})},entries:[...(data.savings[person]?.entries||[])]};
+      personData.entries=personData.entries.filter(entry=>entry.id!==latestOwn.id);
+      if(latestOwn.boxIndex!==undefined)delete personData.boxes[String(latestOwn.boxIndex)];
+      data.savings[person]=personData;return data;
+    });
+    alert("Your latest contribution has been undone.");
+  }catch(error){alert("Could not undo: "+error.message)}
+});
+
+$("copyBtn").addEventListener("click",async()=>{
+  const invite="Our 2027 ₹1 Lakh Savings Challenge ❤️\nRoom code: "+roomCode+"\nEnter your own name when joining.\nEach person has a separate ₹1,00,000 goal.\nOpen: https://sav2027-f885f.web.app/";
+  try{await navigator.clipboard.writeText(invite);alert("Invite details copied!")}catch{alert(invite)}
+});
+
+$("changeBtn").addEventListener("click",()=>{
+  if(unsubscribe){unsubscribe();unsubscribe=null}
+  $("app").classList.add("hidden");$("setup").classList.remove("hidden");$("joinBtn").disabled=false;currentView="mine";selectedIndex=null;
+});
+
+$("joinBtn").addEventListener("click",join);
+const savedRoom=localStorage.getItem("coupleChallengeRoom"),savedPerson=localStorage.getItem("coupleChallengePerson");
+if(savedRoom)$("room").value=savedRoom;
+if(savedPerson)$("person").value=savedPerson;
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
