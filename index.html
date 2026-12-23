@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="A shared couple savings challenge for 2027">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Our ₹1 Lakh Challenge · 2027</title>
+<style>
+:root{--bg:#0d1421;--panel:#172235;--panel2:#202e43;--gold:#f6d66a;--gold2:#f0b83f;--ink:#18202b;--muted:#aab5c5;--white:#f7f8fb;--green:#7dd9a5;--line:#34445c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2b43 0,#0d1421 55%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:780px;margin:auto;padding:22px 16px 48px}.top{text-align:center;padding:18px 0 12px}.eyebrow{color:var(--gold);font-weight:700;letter-spacing:.15em;font-size:11px}.top h1{font-size:clamp(26px,6vw,38px);margin:8px 0 4px;letter-spacing:-.04em}.sub{color:var(--muted);font-size:13px}
+.card{background:linear-gradient(145deg,#1b2940,#152033);border:1px solid #2b3b53;border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#24344b;border-radius:14px;padding:13px}.stat small{color:#c1cad7;display:block;font-size:12px}.stat strong{display:block;font-size:clamp(20px,5vw,27px);margin-top:5px;font-variant-numeric:tabular-nums}.gold{color:var(--gold)}.progressline{height:11px;border-radius:20px;background:#34445c;overflow:hidden;margin:9px 0 5px}.progressfill{height:100%;background:linear-gradient(90deg,#e8ae32,#ffe58a);width:0%;transition:width .25s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.sectionhead{font-weight:750;font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.tile{border:0;border-radius:10px;min-height:47px;background:linear-gradient(145deg,#ffe99a,#efbd43);color:#33270e;font-weight:750;font-size:clamp(11px,3vw,14px);cursor:pointer;position:relative;box-shadow:inset 0 -2px 0 #b88727,0 2px 5px #0003;padding:5px 2px}.tile.done{background:#33445b;color:#aab7c8;box-shadow:none;text-decoration:line-through;text-decoration-thickness:2px}.tile.suggested{outline:3px solid #fff;outline-offset:2px}.tile.done:after{content:"✓";position:absolute;right:4px;top:1px;font-size:10px;color:var(--green);text-decoration:none}.tile:disabled{cursor:default}
+button,input,select{font:inherit}button{cursor:pointer}.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:700;background:var(--gold);color:#28200c}.btn.secondary{background:#2a3a52;color:var(--white);border:1px solid #43546d}.btn.danger{background:#56323a;color:#ffe3e5}.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select{width:100%;background:#101a2a;color:var(--white);border:1px solid #40516b;border-radius:11px;padding:12px;outline:none}label{display:block;color:#c8d1de;font-size:12px;margin:0 0 6px}.field{margin:10px 0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.history{display:grid;gap:8px}.entry{background:#202e43;border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}.entry strong{color:var(--gold)}.pill{font-size:11px;border:1px solid #52647d;color:#d7dfeb;border-radius:99px;padding:4px 8px}
+.notice{padding:12px;border-radius:12px;background:#26364c;color:#d8e2ef;font-size:13px;line-height:1.5}.hidden{display:none!important}.center{text-align:center}.smallbtn{padding:8px 10px;font-size:12px}.footer{text-align:center;color:#8997aa;font-size:11px;padding:20px 0}
+#setup{max-width:560px;margin:0 auto}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+@media(min-width:600px){.board{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}.tile{min-height:52px}.wrap{padding-top:30px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="eyebrow">A LITTLE GOAL, TOGETHER</div><h1>Our <span class="gold">₹1 Lakh</span> Challenge</h1><div class="sub">01 January – 31 December 2027 · Every little bit counts ❤️</div></header>
+
+<section id="setup" class="card">
+<h2 class="sectionhead">Create or join your couple board</h2>
+<p class="muted">Choose a shared room code and use the exact same code on both phones. Your board will sync through Firebase.</p>
+<div class="field"><label for="room">Shared couple code</label><input id="room" placeholder="e.g. our2027-savings" maxlength="40" autocomplete="off"></div>
+<div class="field"><label for="person">Your name</label><input id="person" placeholder="e.g. Sruthi" maxlength="24"></div>
+<button class="btn" id="joinBtn" style="width:100%">Create / join shared board</button>
+<div id="setupMsg" class="muted" style="margin-top:10px"></div>
+</section>
+
+<div id="app" class="hidden">
+<section class="card">
+<div class="row" style="margin-bottom:13px"><div><div class="muted">OUR SHARED PROGRESS</div><div class="muted" id="roomLabel"></div></div><span class="pill" id="connection">Connecting…</span></div>
+<div class="stats">
+<div class="stat"><small>Total saved</small><strong class="gold" id="saved">₹0</strong></div>
+<div class="stat"><small>Target remaining</small><strong id="remaining">₹1,00,000</strong></div>
+<div class="stat"><small>Boxes completed</small><strong id="completed">0 / 100</strong></div>
+<div class="stat"><small>Progress</small><strong id="percent">0%</strong></div>
+</div>
+<div class="progressline"><div class="progressfill" id="progress"></div></div>
+<div class="row"><span class="muted">Challenge target: ₹1,00,000</span><span class="muted" id="dateRange">2027</span></div>
+</section>
+
+<section class="card">
+<div class="row"><h2 class="sectionhead">100-box savings board</h2><span class="pill">Tap an available box</span></div>
+<div class="board" id="board"></div>
+<p class="muted" style="margin:12px 0 0">Tap a box to record that amount as saved. Completed boxes are locked to prevent duplicate counting.</p>
+</section>
+
+<section class="card">
+<h2 class="sectionhead">This week's savings</h2>
+<div class="field"><label for="contributor">Who is saving this amount?</label><select id="contributor"><option value="">Choose person</option></select></div>
+<div class="row"><button class="btn" id="randomBtn">Pick a random box</button><span class="muted">Then tap any available box to record it.</span></div>
+<div id="formMsg" class="muted" style="margin-top:9px">Each box records one contribution and updates the shared total.</div>
+</section>
+
+<section class="card">
+<div class="row"><h2 class="sectionhead">Savings history</h2><span class="pill" id="entryCount">0 entries</span></div>
+<div class="history" id="history"><div class="muted">No contributions yet. Your first step starts here!</div></div>
+</section>
+
+<section class="card">
+<div class="row"><div><h2 class="sectionhead" style="margin:0">Your shared board</h2><div class="muted">Use the same room code on your partner's phone.</div></div><button class="btn secondary smallbtn" id="copyBtn">Copy invite details</button></div>
+<div class="notice" style="margin-top:12px">Keep your room code private. Anyone with the code may be able to access this board if they configure the same app.</div>
+<div class="row" style="margin-top:13px"><button class="btn secondary smallbtn" id="changeBtn">Switch board / person</button><button class="btn danger smallbtn" id="undoBtn">Undo latest entry</button></div>
+</section>
+</div>
+<div class="footer">Made for two people and one shared goal. · 2027</div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Paste your Firebase project's web config here (see README).
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  appId: "PASTE_APP_ID"
+};
+const $ = id => document.getElementById(id);
+const TARGET = 100000;
+// 99 values from ₹20 to ₹1,980, plus a final ₹1,000 box = exactly ₹1,00,000.
+const BOXES = [...Array.from({length:99},(_,i)=>(i+1)*20),1000];
+const money = n => "₹" + Number(n||0).toLocaleString("en-IN");
+let db, auth, roomCode="", person="", roomRef=null, unsubscribe=null, selectedIndex=null, currentData={boxes:{},entries:[],members:[]};
+
+function showMessage(id,msg,isError=false){$(id).textContent=msg;$(id).style.color=isError?"#ff9b9b":"#aab5c5";}
+function validConfig(){return firebaseConfig.apiKey!=="PASTE_API_KEY" && firebaseConfig.projectId!=="PASTE_PROJECT_ID";}
+function initFirebase(){
+  if(!validConfig()) throw new Error("Firebase setup is not complete yet. Follow the README to add your Firebase config.");
+  const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+}
+function render(){
+  const entries=currentData.entries||[];
+  const done=Object.keys(currentData.boxes||{}).map(Number);
+  const total=done.reduce((s,i)=>s+i,0);
+  $("saved").textContent=money(total); $("remaining").textContent=money(Math.max(0,TARGET-total));
+  $("completed").textContent=`${done.length} / 100`; const pct=Math.min(100,total/TARGET*100);
+  $("percent").textContent=pct.toFixed(1).replace(".0","")+"%"; $("progress").style.width=pct+"%";
+  $("board").innerHTML="";
+  BOXES.forEach((amount,index)=>{
+    const b=document.createElement("button"); b.className="tile"+(currentData.boxes?.[String(index)]?" done":"")+(selectedIndex===index?" suggested":"");
+    b.textContent=amount.toLocaleString("en-IN"); b.title=money(amount)+(currentData.boxes?.[String(index)]?" · Completed":" · Tap to save");
+    b.disabled=!!currentData.boxes?.[String(index)];
+    b.addEventListener("click",()=>recordBox(index,amount)); $("board").appendChild(b);
+  });
+  $("history").innerHTML="";
+  if(!entries.length) $("history").innerHTML='<div class="muted">No contributions yet. Your first step starts here!</div>';
+  [...entries].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,40).forEach(e=>{
+    const div=document.createElement("div"); div.className="entry";
+    const left=document.createElement("div"); const title=document.createElement("b"); title.textContent=e.person||"Member";
+    const note=document.createElement("div"); note.className="muted"; note.textContent=(e.note||"Savings contribution")+" · "+(e.date||"");
+    left.append(title,note); const right=document.createElement("strong"); right.textContent=money(e.amount);
+    div.append(left,right); $("history").appendChild(div);
+  });
+  $("entryCount").textContent=entries.length+" entries";
+  const members=[...new Set([...(currentData.members||[]),person].filter(Boolean))];
+  $("contributor").innerHTML='<option value="">Choose person</option>';
+  members.forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=m;$("contributor").appendChild(o)});
+  $("contributor").value=person;
+}
+async function updateRoom(mutator){
+  await runTransaction(db,async tx=>{
+    const snap=await tx.get(roomRef); const data=snap.exists()?snap.data():{boxes:{},entries:[],members:[]};
+    const next=mutator({...data,boxes:{...(data.boxes||{})},entries:[...(data.entries||[])],members:[...(data.members||[])]});
+    tx.set(roomRef,next);
+  });
+}
+async function recordBox(index,amount){
+  const who=$("contributor").value || person;
+  try{
+    await updateRoom(data=>{
+      if(data.boxes[String(index)]) return data;
+      data.boxes[String(index)]={amount,person:who,date:new Date().toLocaleDateString("en-IN"),createdAt:Date.now()};
+      data.entries.push({id:crypto.randomUUID(),amount,person:who,note:"Savings box",boxIndex:index,date:new Date().toLocaleDateString("en-IN"),createdAt:Date.now()});
+      if(!data.members.includes(who))data.members.push(who); return data;
+    });
+    selectedIndex=null;
+  }catch(e){showMessage("formMsg",e.message,true)}
+}
+async function join(){
+  roomCode=$("room").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,""); person=$("person").value.trim();
+  if(roomCode.length<6){showMessage("setupMsg","Use a room code with at least 6 letters or numbers.",true);return}
+  if(!person){showMessage("setupMsg","Enter your name so contributions can be tracked.",true);return}
+  $("joinBtn").disabled=true;showMessage("setupMsg","Connecting…");
+  try{
+    if(!db)initFirebase(); await signInAnonymously(auth);
+    roomRef=doc(db,"rooms",roomCode);
+    await updateRoom(data=>{if(!data.members.includes(person))data.members.push(person);return data});
+    if(unsubscribe)unsubscribe();
+    unsubscribe=onSnapshot(roomRef,snap=>{currentData=snap.exists()?snap.data():{boxes:{},entries:[],members:[]};render();$("connection").textContent="Live sync on";$("connection").style.color="#7dd9a5";},
+      err=>{$("connection").textContent="Sync issue";showMessage("formMsg",err.message,true)});
+    $("setup").classList.add("hidden");$("app").classList.remove("hidden");$("roomLabel").textContent="Room: "+roomCode;
+    localStorage.setItem("coupleChallengeRoom",roomCode);localStorage.setItem("coupleChallengePerson",person);
+  }catch(e){showMessage("setupMsg",e.message,true);$("joinBtn").disabled=false}
+}
+$("joinBtn").addEventListener("click",join);
+$("randomBtn").addEventListener("click",()=>{
+  const available=BOXES.map((v,i)=>({v,i})).filter(x=>!currentData.boxes?.[String(x.i)]);
+  if(!available.length){showMessage("formMsg","All boxes are completed! ❤️");return}
+  const pick=available[Math.floor(Math.random()*available.length)]; selectedIndex=pick.i; render();
+  document.querySelectorAll(".tile")[pick.i]?.scrollIntoView({behavior:"smooth",block:"center"});
+  showMessage("formMsg","Your random pick is "+money(pick.v)+". Tap the highlighted box to record the savings.");
+});
+$("undoBtn").addEventListener("click",async()=>{
+  const entries=[...(currentData.entries||[])].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if(!entries.length){showMessage("formMsg","There is no entry to undo.");return}
+  if(!confirm("Remove the latest contribution? This cannot be automatically restored."))return;
+  try{await updateRoom(data=>{const latest=[...data.entries].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];data.entries=data.entries.filter(e=>e.id!==latest.id);if(latest.boxIndex!==undefined)delete data.boxes[String(latest.boxIndex)];return data})}catch(e){showMessage("formMsg",e.message,true)}
+});
+$("copyBtn").addEventListener("click",async()=>{const s=`Our 2027 ₹1 Lakh Challenge\nRoom code: ${roomCode}\nOpen the app and join using this code.`;try{await navigator.clipboard.writeText(s);alert("Invite details copied!")}catch{alert(s)}});
+$("changeBtn").addEventListener("click",()=>{if(unsubscribe)unsubscribe();$("app").classList.add("hidden");$("setup").classList.remove("hidden");$("joinBtn").disabled=false});
+const savedRoom=localStorage.getItem("coupleChallengeRoom"),savedPerson=localStorage.getItem("coupleChallengePerson");
+if(savedRoom)$("room").value=savedRoom;if(savedPerson)$("person").value=savedPerson;
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
